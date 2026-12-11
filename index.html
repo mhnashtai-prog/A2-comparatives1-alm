@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>INTUITY — Which One Is…?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Geist+Mono:wght@400..600&family=Anton&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#F3F1ED;color:#14110E;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit;color:inherit;cursor:pointer}
+em{font-style:normal;color:#9A6A3C;font-weight:700}
+.app{height:100dvh;max-width:820px;margin:0 auto;display:flex;flex-direction:column;padding:0 16px env(safe-area-inset-bottom,0px)}
+
+/* header */
+.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 0 9px;border-bottom:1px solid #CFC8BC;flex:none}
+.back,.lvl{min-width:88px;font:600 .66rem 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#4A4541;text-decoration:none}
+.lvl{text-align:right;color:#6B645C}.lvl b{color:#14110E}
+.ttl{text-align:center;line-height:1}
+.ttl b{display:block;font:400 1.3rem Anton,Impact,sans-serif;letter-spacing:.14em}
+.ttl span{display:block;margin-top:3px;font:600 .6rem 'Geist Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#6B645C}
+
+/* tabs = topic */
+.tabs{display:flex;gap:2px;padding:3px;border-radius:16px;background:rgba(118,118,128,.12);margin:12px 0 0;flex:none}
+.tab{flex:1;border:0;background:none;border-radius:13px;padding:8px 2px 7px;text-align:center;line-height:1.1;min-width:0}
+.tab b{display:block;font-weight:700;font-size:.88rem}
+.tab span{display:block;margin-top:3px;font:500 .56rem 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B645C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:#FBF8F3;box-shadow:0 1px 3px rgba(20,17,14,.14)}
+
+/* modes = how to practise */
+.modes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 0;flex:none}
+.md{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;border:1px solid #DDD7CD;border-radius:12px;background:#FAF8F4;font:600 .62rem/1 Geist,sans-serif;color:#4A4541;transition:transform .15s,background .15s}
+.md:active{transform:scale(.96)}
+.md svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.md.on{background:#14110E;color:#FBF8F3;border-color:#14110E}
+.md u{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#4F6E63;text-decoration:none}
+.md.on u{background:#9CC4B5}
+
+/* stage */
+.stage{flex:1;min-height:0;overflow:auto;padding:12px 0 16px;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+.kicker{display:flex;align-items:center;gap:9px;font:600 .64rem 'Geist Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#6B645C}
+.kicker:before{content:"";width:18px;height:6px;background:#C2956E}
+h2{font:400 clamp(1.5rem,5.6vw,2.1rem)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:8px 0 8px}
+.lp{margin:0 0 10px;font-size:.95rem;line-height:1.45;color:#3A3530}
+.meta{display:flex;justify-content:space-between;font:500 .62rem/1 'Geist Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8A837A;margin:0 0 7px}
+.meta b{color:#14110E}
+.pb{height:4px;border-radius:4px;background:rgba(118,118,128,.16);overflow:hidden;margin-bottom:12px}
+.pb i{display:block;height:100%;background:#C2956E;transition:width .4s}
+
+/* the card in play */
+.pc{flex:1 0 auto;min-height:260px;background:#FBF8F3;border:1px solid #E2DBD1;border-radius:20px;padding:18px 18px 14px;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(20,17,14,.05),0 26px 44px -30px rgba(20,17,14,.55);transition:box-shadow .3s,border-color .3s}
+.pc.ok{border-color:#4F6E63;animation:pop .35s}
+.pc.ny{border-color:#B5583A;animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.012)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.its{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin:14px 0 6px;text-align:center}
+.itm{font:400 clamp(1.5rem,6.6vw,2.4rem)/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
+.sl{font:300 2rem/1 Geist,sans-serif;color:#C2956E}
+.qline{font:600 clamp(1.05rem,4.4vw,1.4rem)/1.3 Geist,sans-serif;text-align:center;margin:8px 0 14px}
+.qline em{font-weight:800}
+.fb{min-height:44px;font-size:.92rem;line-height:1.45;color:#4A4541;margin-top:8px}
+.fb b{color:#14110E}
+.wi{width:100%;min-height:52px;border:1px solid #C9C1B4;border-radius:14px;background:#F6F2EA;padding:12px 14px;font:500 1.05rem Geist,sans-serif;outline:none;color:#14110E}
+.wi:focus{border-color:#14110E;background:#fff}
+.wi:disabled{opacity:1;-webkit-text-fill-color:#14110E}
+textarea.wi{resize:none;line-height:1.4}
+.btns{display:grid;gap:10px;margin-top:12px;flex:none}
+.btns.n2{grid-template-columns:1fr 1fr}
+.btns button,.nx,.lnav button,.qo button{min-height:50px;border-radius:999px;border:0;background:rgba(118,118,128,.14);font:600 .72rem/1.1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:0 12px}
+.btns button:active{transform:scale(.97)}
+.btns button:disabled{opacity:.4}
+.btns .go,.lnav .go,.nx{background:#14110E;color:#FBF8F3}
+.nx{display:inline-flex;align-items:center;justify-content:center;padding:0 22px;margin-top:8px;min-height:40px}
+
+/* choose */
+.opts{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px;flex:none}
+.opts button{min-height:52px;text-align:left;padding:10px 16px;font:500 1rem/1.3 Geist,sans-serif;letter-spacing:0;text-transform:none;background:#FBF8F3;border:1px solid #DDD7CD;border-radius:16px}
+.opts button:active{transform:scale(.985)}
+.opts button.ok{background:#4F6E63;color:#fff;border-color:#4F6E63}
+.opts button.ny{background:#B5583A;color:#fff;border-color:#B5583A}
+.opts button.pick{background:#14110E;color:#FBF8F3}
+
+/* build */
+.bd{min-height:58px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 6px;border-bottom:2px dashed #C9C1B4;margin:0 0 12px;background:rgba(194,149,110,.08);border-radius:10px 10px 0 0}
+.ph{font:500 .66rem 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#8A837A;padding:0 6px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{border:1px solid #D8CDBB;background:#EDE5D8;border-radius:10px;padding:9px 13px;font:600 1rem Geist,sans-serif;color:#14110E;min-height:42px}
+.tile:active{transform:scale(.96)}
+.tile.ghost{background:transparent;border-style:dashed;color:transparent;cursor:default}
+.bd .tile{background:#14110E;color:#FBF8F3;border-color:#14110E}
+
+/* rank */
+.rks{display:grid;gap:9px;margin:4px 0 6px}
+.rk{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:16px;border:1px solid #DDD7CD;background:#F6F2EA;text-align:left;font:600 1.05rem Geist,sans-serif}
+.rk .bg{width:28px;height:28px;border-radius:50%;border:2px dashed #C9C1B4;display:grid;place-items:center;font:700 .8rem 'Geist Mono',monospace;flex:none}
+.rk.t{background:#14110E;color:#FBF8F3;border-color:#14110E}
+.rk.t .bg{border:0;background:#C2956E;color:#14110E}
+.rev{font-size:.95rem;line-height:1.5;color:#3A3530}
+.rev p{margin:4px 0}
+.fm{font:600 1.05rem/1.4 Geist,sans-serif;color:#14110E;margin:6px 0 2px}
+
+/* learn */
+.lc{flex:1;display:flex;flex-direction:column;background:#FBF8F3;border:1px solid #E2DBD1;border-radius:20px;padding:16px 18px 14px;box-shadow:0 26px 44px -32px rgba(20,17,14,.55);animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.dots{display:flex;gap:5px;margin-bottom:10px}
+.dots i{flex:1;height:4px;border-radius:4px;background:rgba(118,118,128,.2)}
+.dots i.d{background:#C2956E}.dots i.c{background:#14110E}
+.fr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.fp{display:inline-flex;flex-direction:column;gap:3px;padding:8px 11px 6px;border-radius:12px;background:#EDE5D8;font:600 1rem Geist,sans-serif;line-height:1.1}
+.fp small{font:500 .52rem 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6B645C}
+.fp.a{background:#E8D3BD;color:#7A4E24}
+.fp.t{background:#D5E3DC;color:#2F4C42}
+.fp.v{background:#E9E6DF}
+.exs{display:grid;gap:6px;margin:2px 0 10px}
+.ex{border:1px solid #E2DBD1;background:#F6F2EA;border-radius:10px;padding:8px 11px;font-size:1rem;line-height:1.4}
+.ex s{color:#B5583A}
+.ex b{color:#4F6E63}
+.qc{margin-top:auto;border-top:1px solid #E2DBD1;padding-top:10px}
+.qp{font-weight:600;font-size:.95rem;margin-bottom:8px}
+.qo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qo.long{grid-template-columns:1fr}
+.qo button{min-height:44px;font:600 .9rem Geist,sans-serif;letter-spacing:0;text-transform:none;background:#F6F2EA;border:1px solid #DDD7CD;border-radius:12px;text-align:center}
+.qo.long button{text-align:left;padding:9px 14px}
+.qo button.ok{background:#4F6E63;color:#fff;border-color:#4F6E63}
+.qo button.ny{background:#B5583A;color:#fff;border-color:#B5583A}
+.qf{min-height:20px;margin-top:6px;font-size:.85rem;color:#4A4541}
+.lnav{display:flex;gap:10px;margin-top:8px}.lnav button{flex:1}.lnav button:disabled{opacity:.4}
+
+/* end */
+.ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(243,241,237,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ov.open{display:flex}
+.end-c{width:min(92vw,520px);max-height:92dvh;overflow:auto;background:#FBF8F3;border-radius:24px;box-shadow:0 8px 40px rgba(43,33,41,.16);padding:24px;animation:rise .3s}
+.end-c h2{font-size:2.6rem;margin:4px 0 2px}
+.end-n{font:700 1.9rem Geist,sans-serif}
+.end-s{margin:2px 0 0;font:500 .7rem 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#6B645C}
+.rl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:.9rem}
+.rl li{background:#F3EEE5;border-radius:10px;padding:8px 11px;line-height:1.35}
+.rl u{text-decoration:line-through;color:#B5583A}
+.rl b{display:block;color:#4F6E63}
+.end-b{display:flex;gap:10px;margin-top:16px}
+.end-b button{flex:1;min-height:46px;border-radius:999px;border:0;background:rgba(118,118,128,.14);font:600 .68rem 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:0 10px}
+.end-b .go{background:#14110E;color:#FBF8F3}
+
+@media (max-width:440px){
+ .app{padding:0 12px}.back,.lvl{min-width:70px;font-size:.58rem}
+ .modes{gap:4px}.md{font-size:.56rem;padding:7px 0 6px}
+ .tab span{font-size:.48rem;letter-spacing:.02em}
+ .pc{padding:14px 12px 12px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hd">
+    <a class="back" href="/" id="back">← Grammar</a>
+    <div class="ttl"><b>INTUITY</b><span>Which one is…?</span></div>
+    <span class="lvl">Level <b>A2–B1</b></span>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Topic"></nav>
+  <nav class="modes" id="modes" aria-label="How to practise"></nav>
+  <main class="stage" id="stage"></main>
+</div>
+
+<div class="ov" id="end" aria-hidden="true">
+  <div class="end-c" role="dialog" aria-modal="true">
+    <div class="kicker" id="eK"></div>
+    <h2 id="eW"></h2>
+    <div class="end-n" id="eN"></div>
+    <p class="end-s" id="eS"></p>
+    <div id="eL"></div>
+    <div class="end-b"><button id="eA">Again</button><button class="go" id="eX"></button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const ls=(k,d)=>{try{return localStorage.getItem('intuity.cmp2.'+k)||d}catch(e){return d}};
+const ss=(k,v)=>{try{localStorage.setItem('intuity.cmp2.'+k,v)}catch(e){}};
+
+/* ---------- ADJECTIVES: comparative, superlative, rule ---------- */
+const A={
+ healthy:['healthier','healthiest','y'],safe:['safer','safest','e'],difficult:['more difficult','most difficult','more'],
+ cheap:['cheaper','cheapest','er'],expensive:['more expensive','most expensive','more'],fast:['faster','fastest','er'],slow:['slower','slowest','er'],
+ big:['bigger','biggest','dbl'],small:['smaller','smallest','er'],tall:['taller','tallest','er'],heavy:['heavier','heaviest','y'],light:['lighter','lightest','er'],
+ dangerous:['more dangerous','most dangerous','more'],popular:['more popular','most popular','more'],old:['older','oldest','er'],
+ hot:['hotter','hottest','dbl'],cold:['colder','coldest','er'],long:['longer','longest','er'],high:['higher','highest','er'],
+ sweet:['sweeter','sweetest','er'],delicious:['more delicious','most delicious','more'],tasty:['tastier','tastiest','y'],spicy:['spicier','spiciest','y'],
+ noisy:['noisier','noisiest','y'],quiet:['quieter','quietest','er'],comfortable:['more comfortable','most comfortable','more'],
+ interesting:['more interesting','most interesting','more'],exciting:['more exciting','most exciting','more'],strong:['stronger','strongest','er'],
+ green:['greener','greenest','er'],large:['larger','largest','e'],modern:['more modern','most modern','more'],important:['more important','most important','more'],
+ useful:['more useful','most useful','more'],relaxing:['more relaxing','most relaxing','more'],good:['better','best','irr']
+};
+const R={
+ er:{hint:'One beat: add -er / -est.'},
+ e:{hint:'Ends in -e: add only -r / -st.'},
+ dbl:{hint:'One short vowel + one consonant: double the last letter, then -er / -est.'},
+ y:{hint:'Consonant + y: change y to i, then -er / -est.'},
+ more:{hint:'Long adjective: more / most in front. Never -er.'},
+ irr:{hint:'Irregular: learn it by heart.'}
+};
+const WHY={
+ er:'One beat, so it takes <b>-er</b> / <b>-est</b>.',
+ e:'It already ends in <b>-e</b>, so add only <b>-r</b> / <b>-st</b>.',
+ dbl:'One short vowel + one consonant: <b>double</b> the consonant, then -er / -est.',
+ y:'Consonant + <b>y</b>: change <b>y → i</b>, then -er / -est.',
+ more:'Long adjective: put <b>more</b> / <b>most</b> in front.',
+ irr:'Irregular: learn it by heart.'
+};
+const SINGLE=[];Object.keys(A).forEach(k=>{[A[k][0],A[k][1]].forEach(f=>{if(f.indexOf(' ')<0)SINGLE.push(f)})});
+const BOTH=new RegExp('\\b(more|most)\\s+('+SINGLE.join('|')+')\\b');
+
+/* ---------- DATA ---------- */
+/* pairs: [a, b, adjective, who wins: 'A' | 'B' | 'o' (opinion)]   a leading * = plural */
+const P={
+food:[
+ ['a banana','a hamburger','healthy','A'],['an apple','a chocolate bar','healthy','A'],['a salad','a pizza','healthy','A'],
+ ['a lemon','a strawberry','sweet','B'],['an ice cream','a hot soup','cold','A'],['a chilli pepper','a carrot','spicy','A'],
+ ['*chips','*carrots','tasty','o'],['a pizza','a salad','delicious','o'],['a glass of water','a cup of coffee','healthy','A'],
+ ['a sandwich','a three-course dinner','cheap','A'],['a watermelon','a grape','heavy','A'],['a cake','a vegetable soup','sweet','A'],
+ ['a restaurant meal','a home-cooked meal','expensive','A'],['tea','coffee','strong','B'],['a bowl of soup','a hamburger','light','A']],
+travel:[
+ ['a bike','a car','safe','B'],['a plane','a train','fast','A'],['a bus','a taxi','cheap','A'],['a bicycle','a motorbike','dangerous','B'],
+ ['a train','a car','comfortable','o'],['a ship','a plane','slow','A'],['a truck','a car','big','A'],['a hotel','a campsite','expensive','A'],
+ ['a sports car','a family car','expensive','A'],['a helicopter','a bicycle','noisy','A'],['walking','driving','healthy','A'],
+ ['a beach holiday','a city break','relaxing','o'],['a motorbike','a bus','dangerous','A'],['a scooter','a bus','small','A'],['the underground','a bus','fast','o']],
+nature:[
+ ['an elephant','a mouse','big','A'],['a cheetah','a turtle','fast','A'],['a giraffe','a horse','tall','A'],['*dogs','*cats','popular','o'],
+ ['a lion','a rabbit','dangerous','A'],['the Sahara Desert','the Arctic','hot','A'],['Mount Everest','Mount Fuji','high','A'],
+ ['the Nile','the Thames','long','A'],['a whale','a shark','heavy','A'],['a snail','a rabbit','slow','A'],
+ ['the Pacific Ocean','the Atlantic Ocean','big','A'],['summer','winter','hot','A'],['a forest','a desert','green','A'],
+ ['a polar bear','a fox','strong','A'],['Brazil','Portugal','large','A']],
+life:[
+ ['German','English','difficult','o'],['maths','history','difficult','o'],['a house','a flat','expensive','A'],['a book','a film','interesting','o'],
+ ['a football match','a chess game','exciting','o'],['a village','a city','noisy','B'],['a library','a market','quiet','A'],
+ ['a new phone','an old phone','modern','A'],['a holiday','a weekend','long','A'],['Saturday','Monday','good','o'],
+ ['a grandfather','a grandson','old','A'],['a tablet','a laptop','light','A'],['a sofa','a wooden chair','comfortable','A'],
+ ['an hour','a minute','long','A'],['a smartphone','a landline','useful','o']]
+};
+/* triples: [top, middle, bottom, adjective, 'o'?]  ranked from the most to the least; 'o' = opinion */
+const TR={
+food:[['water','orange juice','cola','healthy'],['a cake','a strawberry','a lemon','sweet'],['a steak dinner','a sandwich','a coffee','expensive'],
+ ['a watermelon','an apple','a grape','heavy'],['an ice cream','a glass of water','a hot soup','cold'],['a pizza','a pasta dish','a sushi roll','delicious','o']],
+travel:[['a plane','a train','a bus','fast'],['a limousine','a taxi','a bus','expensive'],['a truck','a car','a bike','big'],
+ ['a helicopter','a motorbike','a bicycle','noisy'],['a bicycle','a bus','a taxi','cheap'],['a train','a plane','a car','comfortable','o']],
+nature:[['an elephant','a dog','a mouse','big'],['a cheetah','a rabbit','a snail','fast'],['a lion','a fox','a rabbit','dangerous'],
+ ['Mount Everest','Mount Fuji','Mount Etna','high'],['the Nile','the Tagus','the Thames','long'],['*dogs','*cats','*birds','popular','o']],
+life:[['a day','an hour','a minute','long'],['a house','a car','a bike','expensive'],['a grandfather','a father','a grandson','old'],
+ ['a city','a town','a village','big'],['a laptop','a phone','a pen','heavy'],['maths','history','physics','difficult','o']]
+};
+const ALL=[];
+Object.keys(P).forEach(t=>P[t].forEach(r=>ALL.push({k:'p',tab:t,a:r[0],b:r[1],adj:r[2],w:r[3]})));
+Object.keys(TR).forEach(t=>TR[t].forEach(r=>ALL.push({k:'t',tab:t,items:r.slice(0,3),adj:r[3],o:r[4]==='o'})));
+
+/* ---------- SENTENCE HELPERS ---------- */
+const F=q=>A[q.adj];
+const isPl=s=>s.charAt(0)==='*';
+const tx=s=>s.replace(/^\*/,'');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const vb=s=>isPl(s)?'are':'is';
+const cmpS=(x,y,q)=>cap(tx(x))+' '+vb(x)+' '+F(q)[0]+' than '+tx(y)+'.';
+const supS=(x,q)=>cap(tx(x))+' '+vb(x)+' the '+F(q)[1]+' of the three.';
+function models(q){
+ if(q.k==='p'){
+  const o=q.w==='A'?[[q.a,q.b]]:q.w==='B'?[[q.b,q.a]]:[[q.a,q.b],[q.b,q.a]];
+  return o.map(p=>cmpS(p[0],p[1],q));
+ }
+ return (q.o?q.items:[q.items[0]]).map(x=>supS(x,q));
+}
+const stemQ=q=>q.k==='p'?'Which one is '+F(q)[0]+'?':'Which one is the '+F(q)[1]+'?';
+function itemsH(q){
+ const l=q.k==='p'?[q.a,q.b]:q.disp;
+ return '<div class="its">'+l.map((x,i)=>(i?'<span class="sl">/</span>':'')+'<span class="itm">'+esc(i?tx(x):cap(tx(x)))+'</span>').join('')+'</div>';
+}
+function hl(b,f){
+ if(/^(more|most) /.test(f)){const p=f.split(' ');return '<em>'+p[0]+'</em> '+esc(p.slice(1).join(' '))}
+ let i=0;while(i<b.length&&i<f.length&&b[i]===f[i])i++;
+ return esc(f.slice(0,i))+'<em>'+esc(f.slice(i))+'</em>';
+}
+const fmLine=q=>'<div class="fm">'+esc(q.adj)+' → '+hl(q.adj,F(q)[0])+' → '+hl(q.adj,F(q)[1])+'</div>';
+
+/* grading: forgiving about a/an/the, plurals, punctuation, "of the three" */
+function norm(s,q){
+ s=String(s).toLowerCase().replace(/[’']/g,"'").replace(/[.!?,;:]/g,' ').replace(/\s+/g,' ').trim();
+ s=s.replace(/\bare\b/g,'is');
+ if(q.k==='t')s=s.replace(new RegExp('\\bthe '+F(q)[1]+'\\b'),'thesup');
+ s=s.replace(/ (of the three|of all three|of all|of them|of these|in the group)$/,'');
+ s=s.replace(/\b(a|an|the)\b/g,'').replace(/\s+/g,' ').trim();
+ return s.split(' ').map(w=>w.length>3&&/s$/.test(w)&&!/ss$/.test(w)?w.slice(0,-1):w).join(' ');
+}
+const accepts=(q,v)=>{const n=norm(v,q);return models(q).some(m=>norm(m,q)===n)};
+function formOK(q,v){
+ const t=v.toLowerCase(),f=F(q);
+ if(BOTH.test(t))return false;
+ if(q.k==='p')return t.indexOf(f[0])>=0&&/\bthan\b/.test(t);
+ return new RegExp('\\bthe '+f[1]+'\\b').test(t);
+}
+function diag(q,v){
+ const f=F(q),c=f[0],s=f[1],rule=f[2],b=q.adj,t=v.toLowerCase(),h=R[rule].hint;
+ if(BOTH.test(t))return 'Never use <b>more / most</b> together with <b>-er / -est</b>. ';
+ if(rule==='more'&&new RegExp(b+'(er|est)\\b').test(t))return 'Long adjective: use <b>more / most</b>, never -er / -est. ';
+ if(q.k==='p'){
+  if(t.indexOf(c)<0){
+   if(rule!=='more'&&/\bmore\b/.test(t))return 'Short adjective: no <b>more</b>. '+h+' ';
+   if(rule==='more'&&!/\bmore\b/.test(t))return 'Long adjective: put <b>more</b> in front. ';
+   return 'Use the comparative of <b>'+esc(b)+'</b>. '+h+' ';
+  }
+  if(/\bthen\b/.test(t))return 'It is <b>than</b>, not <i>then</i>. ';
+  if(!/\bthan\b/.test(t))return 'Add <b>than</b> to compare the two things. ';
+  if(q.w!=='o')return 'Check the facts and the spelling: which one is '+esc(c)+'? ';
+ }else{
+  if(t.indexOf(s)<0)return 'Use the superlative of <b>'+esc(b)+'</b>. '+h+' ';
+  if(!new RegExp('\\bthe '+s).test(t))return 'Superlatives need <b>the</b>. ';
+  if(!q.o)return 'Check the facts and the spelling: which one is the '+esc(s)+'? ';
+ }
+ return 'Not quite. ';
+}
+
+/* ---------- LESSONS ---------- */
+const LS=[
+ {t:'Two things? Use than',h:'Compare <b>two</b> things with the <b>comparative</b> and <b>than</b>.',
+  fr:[['A car','','thing 1'],['is','v',''],['safer','a','comparative'],['than','t','than'],['a bike','','thing 2']],
+  ex:['<em>A banana is healthier than a hamburger.</em>','<em>A plane is faster than a train.</em>'],
+  q:{p:'A car is ___ than a bike. (safe)',o:['safer','more safe','safest'],a:0}},
+ {t:'Three or more? The … est',h:'Pick the <b>top</b> of a group with <b>the</b> + superlative. Add <b>of the three</b>, <b>of all</b> or <b>in the world</b>.',
+  fr:[['Water','','thing'],['is','v',''],['the healthiest','a','superlative'],['of the three','t','group']],
+  ex:['Mount Everest is <em>the highest</em> mountain <em>in</em> the world.','A salad is <em>the healthiest of</em> the three.'],
+  q:{p:'Water is the ___ of the three. (healthy)',o:['healthiest','healthier','most healthy'],a:0}},
+ {t:'Short or long?',h:'<b>One beat</b> (or -y): add -er / -est. <b>Long words</b>: more / most.',
+  ex:['tall → <em>taller</em> → <em>tallest</em>','safe → safe<em>r</em> → safe<em>st</em>','hot → ho<em>tter</em> → ho<em>ttest</em>','healthy → health<em>ier</em> → health<em>iest</em>','difficult → <em>more</em> difficult → <em>most</em> difficult','good → <em>better</em> → <em>best</em>'],
+  q:{p:'German is ___ than English. (difficult)',o:['difficulter','more difficult','most difficult'],a:1}},
+ {t:'Two classic mistakes',h:'Pick <b>one</b> method, and write <b>than</b>, not then.',
+  ex:['<s>more healthier</s> → <b>healthier</b>','<s>healthier then</s> → <b>healthier than</b>','<s>the most healthiest</s> → <b>the healthiest</b>','<s>healthiest</s> (no the) → <b>the healthiest</b>'],
+  q:{p:'Which sentence is correct?',o:['A plane is faster then a train.','A plane is more faster than a train.','A plane is faster than a train.'],a:2}},
+ {t:'Give your opinion',h:'Some questions have no single answer. Say what you <b>think</b>, then add a reason with <b>because</b>.',
+  ex:['I think <em>a car is safer than a bike</em>.','In my opinion, <em>German is more difficult than English</em> because the grammar is harder.','For me, <em>Saturday is the best day</em> of the week.'],
+  q:{p:'Which answer has an opinion and a reason?',o:['I think a car is safer than a bike because it is bigger.','A car is safer than.','A car safer a bike.'],a:0}}
+];
+
+/* ---------- STATE ---------- */
+const TABS=[['food','Food','healthier'],['travel','Travel','safer'],['nature','Nature','bigger'],['life','Life','harder'],['mix','Mix','everything']];
+const MODES=[['learn','Learn'],['choose','Choose'],['build','Build'],['write','Write'],['rank','Rank'],['test','Test'],['talk','Talk']];
+const ICO={
+ learn:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/>',
+ choose:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+ build:'<rect x="3" y="4" width="8" height="6" rx="1.5"/><rect x="13" y="4" width="8" height="6" rx="1.5"/><rect x="3" y="14" width="12" height="6" rx="1.5"/>',
+ write:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ rank:'<path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>',
+ test:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ talk:'<path d="M4 5h16v11H9l-5 4z"/>'
+};
+let tab=ls('tab','food'),mode=ls('mode','write'),run=null,locked=false,nextCb=null,lsn=0;
+if(!TABS.some(t=>t[0]===tab))tab='food';
+if(!MODES.some(m=>m[0]===mode))mode='write';
+const stage=$('stage');
+const pool=()=>tab==='mix'?ALL:ALL.filter(q=>q.tab===tab);
+const MN=k=>MODES.find(m=>m[0]===k)[1],TN=k=>TABS.find(t=>t[0]===k)[1];
+
+function drawTabs(){
+ $('tabs').innerHTML=TABS.map(t=>'<button class="tab'+(t[0]===tab?' on':'')+'" role="tab" data-t="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('');
+ [].forEach.call($('tabs').querySelectorAll('.tab'),b=>b.onclick=()=>{tab=b.dataset.t;ss('tab',tab);run=null;render()});
+}
+function drawModes(){
+ $('modes').innerHTML=MODES.map(m=>{const k=m[0],done=ls('done.'+tab+'.'+k,'');
+  return '<button class="md'+(k===mode?' on':'')+'" data-m="'+k+'">'+(done?'<u></u>':'')+'<svg viewBox="0 0 24 24">'+ICO[k]+'</svg><span>'+m[1]+'</span></button>'}).join('');
+ [].forEach.call($('modes').querySelectorAll('.md'),b=>b.onclick=()=>{mode=b.dataset.m;ss('mode',mode);run=null;render()});
+}
+function render(){
+ drawTabs();drawModes();locked=false;nextCb=null;stage.scrollTop=0;
+ if(mode==='learn')rLearn();else renderRun();
+}
+
+/* ---------- LEARN ---------- */
+function rLearn(){
+ const n=LS.length,i=Math.min(lsn,n-1),x=LS[i];
+ const fr=x.fr?'<div class="fr">'+x.fr.map(p=>'<span class="fp '+p[1]+'">'+esc(p[0])+(p[2]?'<small>'+p[2]+'</small>':'')+'</span>').join('')+'</div>':'';
+ const long=x.q.o.some(o=>o.length>16);
+ stage.innerHTML='<div class="lc"><div class="dots">'+LS.map((_,k)=>'<i class="'+(k<i?'d':k===i?'c':'')+'"></i>').join('')+'</div>'+
+  '<div class="kicker">Rule '+(i+1)+' of '+n+'</div><h2>'+x.t+'</h2><p class="lp">'+x.h+'</p>'+fr+
+  '<div class="exs">'+x.ex.map(t=>'<div class="ex">'+t+'</div>').join('')+'</div>'+
+  '<div class="qc"><div class="qp">Quick check: '+esc(x.q.p)+'</div><div class="qo'+(long?' long':'')+'">'+x.q.o.map((o,k)=>'<button data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div><div class="qf" id="qf"></div></div>'+
+  '<div class="lnav"><button id="lb"'+(i?'':' disabled')+'>‹ Back</button><button class="go" id="ln">'+(i===n-1?'Now practise →':'Next ›')+'</button></div></div>';
+ [].forEach.call(stage.querySelectorAll('.qo button'),b=>b.onclick=()=>{
+  const ok=+b.dataset.k===x.q.a;b.classList.add(ok?'ok':'ny');
+  $('qf').innerHTML=ok?'✓ Right.':'Not yet. Try another.';
+ });
+ $('lb').onclick=()=>{lsn=i-1;rLearn()};
+ $('ln').onclick=()=>{if(i===n-1){ss('done.'+tab+'.learn','1');lsn=0;mode='choose';ss('mode',mode);run=null;render()}else{lsn=i+1;rLearn()}};
+}
+
+/* ---------- RUNS ---------- */
+const N={choose:10,build:8,write:8,rank:5,test:15,talk:6};
+const TYPE={choose:'c',build:'b',write:'w',talk:'k'};
+function qsFor(kind){
+ const base=shuf(pool()).map(q=>Object.assign({},q,{disp:q.k==='t'?shuf(q.items):null}));
+ if(kind==='rank')return base.filter(q=>q.k==='t'&&!q.o).slice(0,N.rank).map(q=>({q,t:'r'}));
+ return base.slice(0,N[kind]).map((q,i)=>({q,t:kind==='test'?['w','c','b'][i%3]:TYPE[kind]}));
+}
+const newRun=kind=>({kind,qs:qsFor(kind),i:0,right:0,streak:0,top:0,log:[]});
+const bestKey=()=>'best.'+tab+'.'+mode;
+function meta(){
+ const n=run.qs.length;
+ return '<div class="meta"><span>'+Math.min(run.i+1,n)+' / '+n+'</span>'+(mode==='test'?'<span>No hints · answers at the end</span>':'<span>Run <b>'+run.streak+'</b> · Best <b>'+Math.max(+ls(bestKey(),0),run.right)+'</b></span>')+'</div><div class="pb"><i style="width:'+(run.i/n*100)+'%"></i></div>';
+}
+function renderRun(){
+ if(!run||run.kind!==mode)run=newRun(mode);
+ if(!run.qs.length){stage.innerHTML='<p class="lp">Nothing to practise here yet.</p>';return}
+ if(run.i>=run.qs.length)return endRun();
+ locked=false;nextCb=null;
+ const x=run.qs[run.i];
+ ({c:rChoose,b:rBuild,w:rWrite,r:rRank,k:rTalk})[x.t](x);
+}
+function record(x,ok,given){run.log.push({x,ok,given});if(ok){run.right++;run.streak++;run.top=Math.max(run.top,run.streak)}else run.streak=0}
+function advance(){run.i++;nextCb=null;renderRun()}
+function armNext(){setTimeout(()=>{nextCb=advance},150)}
+const model0=q=>models(q)[0];
+const opNote=q=>q.k==='p'?(q.w==='o'?' Either order is fine: it is your opinion.':''):(q.o?' Any of the three is fine: it is your opinion.':'');
+
+/* WRITE */
+function rWrite(x){
+ const q=x.q,test=mode==='test',f=F(q);
+ stage.innerHTML=meta()+'<div class="pc" id="pc"><div class="kicker">'+(test?'Write the sentence':'Write the answer')+'</div>'+itemsH(q)+'<div class="qline">'+esc(stemQ(q))+'</div>'+
+  '<input id="wi" class="wi" placeholder="Write a full sentence…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="your answer"><div class="fb" id="fb"></div></div>'+
+  '<div class="btns n2">'+(test?'<button style="visibility:hidden">Hint</button>':'<button id="hn">Hint</button>')+'<button id="ck" class="go">'+(test?'Next ›':'Check')+'</button></div>';
+ const wi=$('wi');wi.focus();
+ if(!test)$('hn').onclick=()=>{$('fb').innerHTML='Hint: '+R[f[2]].hint+' Pattern: '+(q.k==='p'?'<b>… is … than …</b>':'<b>… is the … of the three</b>');wi.focus()};
+ const chk=()=>{
+  if(locked)return;const v=wi.value.trim();if(!v){wi.focus();return}
+  locked=true;const ok=accepts(q,v);record(x,ok,v);wi.disabled=true;
+  if(test){advance();return}
+  $('pc').classList.add(ok?'ok':'ny');
+  $('fb').innerHTML=ok?'✓ Right. '+fmLine(q)+'<span>'+WHY[f[2]]+'</span>':diag(q,v)+'Model: <b>'+esc(model0(q))+'</b>'+esc(opNote(q))+fmLine(q);
+  if(ok)setTimeout(advance,1800);else{const c=$('ck');c.textContent='Next ›';c.onclick=advance;$('hn').disabled=true;armNext()}
+ };
+ $('ck').onclick=chk;
+ wi.onkeydown=e=>{if(e.key==='Enter')chk()};
+}
+
+/* CHOOSE: real mistakes as distractors */
+function opts(q){
+ const f=F(q),c=f[0],s=f[1],rule=f[2],b=q.adj,m0=model0(q),naive=b+'er',cand=[];
+ if(q.k==='p'){
+  const W=q.w==='B'?q.b:q.a,L=q.w==='B'?q.a:q.b;
+  const mk=(x,y,form,th)=>cap(tx(x))+' '+vb(x)+' '+form+' '+(th||'than')+' '+tx(y)+'.';
+  if(q.w!=='o')cand.push(mk(L,W,c));
+  cand.push(mk(W,L,c,'then'));
+  (rule==='more'?[naive,'more '+naive,s]:rule==='irr'?[naive,'more '+b,'more '+c]:['more '+c,'more '+b,s,naive]).forEach(fm=>cand.push(mk(W,L,fm)));
+ }else{
+  const mk=(x,form)=>cap(tx(x))+' '+vb(x)+' '+form+' of the three.';
+  (rule==='more'?['the '+b+'est','the '+c,s]:rule==='irr'?['the '+b+'est','the most '+b,'the '+c]:['the most '+s,'the '+c,s,'the '+b+'est']).forEach(fm=>cand.push(mk(q.items[0],fm)));
+  if(!q.o){cand.push(mk(q.items[1],'the '+s));cand.push(mk(q.items[2],'the '+s))}
+ }
+ const out=[];shuf(cand).forEach(z=>{if(z!==m0&&out.indexOf(z)<0)out.push(z)});
+ return shuf(out.slice(0,3).concat(m0));
+}
+function rChoose(x){
+ const q=x.q,test=mode==='test',f=F(q);
+ x.opts=x.opts||opts(q);
+ stage.innerHTML=meta()+'<div class="pc" id="pc"><div class="kicker">Choose the right sentence</div>'+itemsH(q)+'<div class="qline">'+esc(stemQ(q))+'</div><div class="fb" id="fb"></div></div>'+
+  '<div class="opts" id="op">'+x.opts.map(o=>'<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>';
+ [].forEach.call($('op').querySelectorAll('button'),b=>b.onclick=()=>{
+  if(locked)return;locked=true;
+  const o=b.dataset.o,ok=o===model0(q);record(x,ok,o);
+  if(test){b.classList.add('pick');setTimeout(advance,260);return}
+  [].forEach.call($('op').querySelectorAll('button'),y=>{if(y.dataset.o===model0(q))y.classList.add('ok')});
+  if(!ok)b.classList.add('ny');
+  $('pc').classList.add(ok?'ok':'ny');
+  $('fb').innerHTML=(ok?'✓ Right. ':'Not yet. ')+WHY[f[2]]+fmLine(q)+(ok?'':'<button class="nx" id="nx">Next ›</button>');
+  if(ok)setTimeout(advance,1700);else{$('nx').onclick=advance;armNext()}
+ });
+}
+
+/* BUILD: tap the words in order */
+function rBuild(x){
+ const q=x.q,test=mode==='test',f=F(q);
+ if(!x.tiles){
+  const toks=model0(q).replace(/\.$/,'').split(' ');
+  const dist=q.k==='p'?['then',f[2]==='more'?'very':'more']:['than',f[2]==='more'?'very':'most'];
+  x.tiles=shuf(toks.concat(dist));x.placed=[];
+ }
+ stage.innerHTML=meta()+'<div class="pc" id="pc"><div class="kicker">Build the sentence</div>'+itemsH(q)+'<div class="qline">'+esc(stemQ(q))+'</div><div class="bd" id="bd"></div><div class="bank" id="bnk"></div><div class="fb" id="fb"></div></div>'+
+  '<div class="btns n2"><button id="cl">Clear</button><button class="go" id="ck">'+(test?'Next ›':'Check')+'</button></div>';
+ const draw=()=>{
+  $('bd').innerHTML=x.placed.length?x.placed.map(id=>'<button class="tile" data-id="'+id+'">'+esc(x.tiles[id])+'</button>').join(''):'<span class="ph">Tap the words in order</span>';
+  $('bnk').innerHTML=x.tiles.map((t,id)=>x.placed.indexOf(id)>=0?'<span class="tile ghost">'+esc(t)+'</span>':'<button class="tile" data-b="1" data-id="'+id+'">'+esc(t)+'</button>').join('');
+  [].forEach.call($('bd').querySelectorAll('button'),b=>b.onclick=()=>{if(locked)return;x.placed=x.placed.filter(v=>v!==+b.dataset.id);draw()});
+  [].forEach.call($('bnk').querySelectorAll('button'),b=>b.onclick=()=>{if(locked)return;x.placed.push(+b.dataset.id);draw()});
+ };
+ draw();
+ $('cl').onclick=()=>{if(locked)return;x.placed=[];draw()};
+ $('ck').onclick=()=>{
+  if(locked||!x.placed.length)return;locked=true;
+  const sent=x.placed.map(id=>x.tiles[id]).join(' ');
+  const ok=models(q).some(m=>m.replace(/\.$/,'').toLowerCase()===sent.toLowerCase());
+  record(x,ok,sent);
+  if(test){advance();return}
+  $('pc').classList.add(ok?'ok':'ny');
+  $('fb').innerHTML=ok?'✓ Right. '+fmLine(q):'Not yet. Model: <b>'+esc(model0(q))+'</b>'+esc(opNote(q))+fmLine(q);
+  if(ok)setTimeout(advance,1500);else{const c=$('ck');c.textContent='Next ›';c.onclick=advance;$('cl').disabled=true;armNext()}
+ };
+}
+
+/* RANK: put three things in order */
+function rRank(x){
+ const q=x.q,f=F(q);x.order=[];
+ stage.innerHTML=meta()+'<div class="pc" id="pc"><div class="kicker">Put them in order</div><div class="qline">Tap from <em>the '+esc(f[1])+'</em> to the last</div>'+
+  '<div class="rks" id="rks">'+q.disp.map((it,i)=>'<button class="rk" data-i="'+i+'"><b class="bg"></b><span>'+esc(cap(tx(it)))+'</span></button>').join('')+'</div><div class="rev" id="rev"></div></div>'+
+  '<div class="btns n2"><button id="rs">Reset</button><button id="nxb" class="go" style="visibility:hidden">Next ›</button></div>';
+ const btn=[].slice.call($('rks').querySelectorAll('.rk'));
+ btn.forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i;if(locked||x.order.indexOf(i)>=0)return;
+  x.order.push(i);b.classList.add('t');b.querySelector('.bg').textContent=x.order.length;
+  if(x.order.length===3){
+   locked=true;const got=x.order.map(k=>q.disp[k]);
+   const ok=got.join('|')===q.items.join('|');record(x,ok,got.map(g=>cap(tx(g))).join(' > '));
+   $('pc').classList.add(ok?'ok':'ny');
+   const t=q.items;
+   $('rev').innerHTML=(ok?'<b>✓ Right.</b>':'<b>Not yet.</b>')+'<p>'+esc(cmpS(t[0],t[1],q))+'</p><p>'+esc(cmpS(t[1],t[2],q))+'</p><p><b>'+esc(supS(t[0],q))+'</b></p>'+fmLine(q);
+   const nb=$('nxb');nb.style.visibility='visible';nb.onclick=advance;$('rs').disabled=true;armNext();
+  }
+ });
+ $('rs').onclick=()=>{if(locked)return;x.order=[];btn.forEach(b=>{b.classList.remove('t');b.querySelector('.bg').textContent=''})};
+}
+
+/* TALK: your opinion + a reason */
+function rTalk(x){
+ const q=x.q;
+ stage.innerHTML=meta()+'<div class="pc" id="pc"><div class="kicker">Say what you think</div>'+itemsH(q)+'<div class="qline">'+esc(stemQ(q))+'</div>'+
+  '<textarea id="wi" class="wi" rows="3" placeholder="I think … because …" autocapitalize="off" spellcheck="false" aria-label="your answer"></textarea><div class="fb" id="fb">Answer with a full sentence, then give a reason with <b>because</b>.</div></div>'+
+  '<div class="btns n2"><button id="hn">Starter</button><button id="ck" class="go">Check</button></div>';
+ const wi=$('wi');wi.focus();
+ $('hn').onclick=()=>{wi.value=wi.value||(q.k==='p'?'I think ':'In my opinion, ');wi.focus()};
+ $('ck').onclick=()=>{
+  if(locked)return;const v=wi.value.trim();if(!v){wi.focus();return}
+  locked=true;const ok=formOK(q,v),because=/\bbecause\b/i.test(v);record(x,ok,v);wi.disabled=true;
+  $('pc').classList.add(ok?'ok':'ny');
+  $('fb').innerHTML=ok?(because?'✓ Great: your sentence has the right form and a reason.':'✓ The form is right. Next time add a reason with <b>because</b>.')+fmLine(q):
+   diag(q,v)+'Model: <b>'+esc(model0(q))+'</b>'+esc(opNote(q))+fmLine(q);
+  const c=$('ck');c.textContent='Next ›';c.onclick=advance;$('hn').disabled=true;armNext();
+ };
+}
+
+/* ---------- END OF A ROUND ---------- */
+const LAD=['learn','choose','build','write','rank','test','talk'];
+function endRun(){
+ const n=run.qs.length,m=run.right,pct=Math.round(m/n*100),b=+ls(bestKey(),0),nb=m>b;
+ if(nb)ss(bestKey(),m);
+ if(pct>=70){ss('done.'+tab+'.'+mode,'1');drawModes()}
+ const word=pct===100?'Perfect':pct>=75?'Strong':pct>=50?'Getting there':'Keep going';
+ $('eK').textContent=TN(tab)+' · '+MN(mode);$('eW').textContent=word;$('eN').textContent=m+' / '+n;
+ $('eS').textContent=pct+'% · best run '+run.top+(nb?' · new best':' · best '+Math.max(b,m)+' / '+n);
+ const wrong=run.log.filter(l=>!l.ok);
+ $('eL').innerHTML=wrong.length?'<ul class="rl">'+wrong.map(l=>{const q=l.x.q;
+   const items=(q.k==='p'?[q.a,q.b]:q.disp).map(tx).join(' / ');
+   const ans=l.x.t==='r'?q.items.map(i=>cap(tx(i))).join(' > ')+' ('+supS(q.items[0],q).replace(/\.$/,'')+')':model0(q);
+   return '<li><span>'+esc(items)+' · '+esc(stemQ(q))+(l.given?'<br><u>'+esc(l.given)+'</u>':'')+'</span><b>→ '+esc(ans)+'</b></li>'}).join('')+'</ul>':'<p class="lp" style="margin-top:12px">Not a single slip.</p>';
+ const ix=LAD.indexOf(mode),nx=ix>=0&&ix<LAD.length-1?LAD[ix+1]:'learn';
+ $('eX').textContent=nx==='learn'?'Back to Learn':'Next: '+MN(nx);
+ $('eX').onclick=()=>{$('end').classList.remove('open');run=null;mode=nx;ss('mode',mode);render()};
+ $('eA').onclick=()=>{$('end').classList.remove('open');run=null;render()};
+ $('end').classList.add('open');
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&nextCb&&e.target.tagName!=='TEXTAREA'){const f=nextCb;nextCb=null;f()}
+});
+
+render();
+})();
+</script>
+</body>
+</html>
